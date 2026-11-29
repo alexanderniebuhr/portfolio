@@ -41,6 +41,7 @@ hooks {
       ["gitleaks"] = (Builtins.gitleaks) {
         scan = "staged"
       }
+      ["hk_validate"] = Builtins.hk_validate
       ["typecheck"] {
         check = "aubr check"
         cache = true
@@ -53,6 +54,15 @@ hooks {
           "aube-lock.yaml",
           "mise.toml",
         )
+      }
+    }
+  }
+  ["pre-push"] {
+    steps {
+      // Scans every pushed commit, so a secret added in one commit and removed in a later one,
+      // or committed with HK=0, is still caught before it leaves the machine.
+      ["gitleaks"] = (Builtins.gitleaks) {
+        scan = "commits"
       }
     }
   }
