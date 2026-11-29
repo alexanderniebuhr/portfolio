@@ -23,7 +23,7 @@
 		"@astrojs/sitemap": "3.7.6",
 		"astro": "7.4.13",
 		"browserslist": "4.29.6",
-		"cf": "1.0.0-rc.2",
+		"cf": "1.0.0-rc.6",
 		"lightningcss": "1.33.0"
 	},
 	"dependencies": {},
