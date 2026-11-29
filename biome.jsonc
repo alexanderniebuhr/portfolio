@@ -56,11 +56,15 @@
 				"preset": "all"
 			},
 			"nursery": {
+				"noAstroComponentDefaultExport": "error",
+				"noImmediateMutation": "error",
 				"noLateCurrentTargetAccess": "error",
 				"noMisusedSpread": "error",
 				"noTripleSlashReference": "error",
+				"noUselessDefaultAssignment": "error",
 				"noYamlEmptyMapValues": "error",
 				"noYamlEmptySequenceEntries": "error",
+				"useEarlyContinue": "error",
 				"usePackageJsonValidLicense": "error",
 				"useValidNamespaceImports": "error"
 			}
