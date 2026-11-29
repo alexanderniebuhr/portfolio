@@ -49,6 +49,25 @@ jobs:
       - name: Verify mise.lock
         run: mise lock --check
 
+      # Fails when a tool version in mise.toml has a known OSV.dev advisory that is not in
+      # IGNORED_ADVISORIES. CVE-2026-124039 (gitleaks through 8.30.1 writes `--report-path` files
+      # world-readable) is ignored: hk's gitleaks steps never write a report, and no fixed gitleaks
+      # release exists yet. Remove it once gitleaks ships a fix.
+      - name: Audit tools
+        run: |
+          mise audit --json > "${RUNNER_TEMP}/audit.json" || true
+          jq -r '.vulnerabilities[] | "\(.tool)@\(.version): \(.id) \(.summary)"' "${RUNNER_TEMP}/audit.json"
+          if ! jq -e --arg ignored "${IGNORED_ADVISORIES}" '
+            ($ignored | split(" ")) as $ids
+            | [.vulnerabilities[] | select(.id as $id | $ids | index($id) | not)]
+            | length == 0
+          ' "${RUNNER_TEMP}/audit.json" > /dev/null; then
+            echo "::error title=mise audit::A tool in mise.toml has a known vulnerability that is not in IGNORED_ADVISORIES."
+            exit 1
+          fi
+        env:
+          IGNORED_ADVISORIES: CVE-2026-124039
+
       - name: Install dependencies
         run: |
           aube install --frozen-lockfile
