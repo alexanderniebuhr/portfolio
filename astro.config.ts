@@ -16,7 +16,6 @@ export default defineConfig({
 			runtime: "cloudflare-binding",
 		},
 	}),
-	compressHTML: "jsx",
 	session: false,
 	...(isProductionBuild ? { logger: logHandlers.json() } : {}),
 	experimental: {
