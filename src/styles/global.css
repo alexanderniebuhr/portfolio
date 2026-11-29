@@ -114,7 +114,6 @@
 		--text-h3: clamp(1.125rem, 1.05rem + 0.35vi, 1.3125rem);
 		--text-h2: clamp(1.375rem, 1.15rem + 0.9vi, 1.875rem);
 		--text-h1: clamp(1.875rem, 1.4rem + 2vi, 3rem);
-		--text-display: clamp(2.125rem, 1.5rem + 2.8vi, 3.75rem);
 
 		/* Every Layout measure & structural geometry axioms */
 		--measure: 65ch;
@@ -468,16 +467,9 @@
 
 	/* The Icon — cap-height aligned inline SVG icon */
 	.icon {
-		inline-size: 0.75em;
-		block-size: 0.75em;
+		inline-size: 1cap;
+		block-size: 1cap;
 		flex-shrink: 0;
-	}
-
-	@supports (block-size: 1cap) {
-		.icon {
-			inline-size: 1cap;
-			block-size: 1cap;
-		}
 	}
 
 	.with-icon {
@@ -578,17 +570,11 @@
 	}
 
 	.hero-title {
-		font-size: var(--text-display);
+		/* Fluid display heading scaled to its container width (max <= 2.5x min) */
+		font-size: clamp(2.125rem, 1.35rem + 4cqi, 3.75rem);
 		line-height: 1.08;
 		letter-spacing: -0.035em;
 		max-inline-size: 18ch;
-	}
-
-	@supports (font-size: 1cqi) {
-		.hero-title {
-			/* Fluid display heading scaled to its container width (max <= 2.5x min) */
-			font-size: clamp(2.125rem, 1.35rem + 4cqi, 3.75rem);
-		}
 	}
 
 	.lead {
@@ -611,29 +597,19 @@
 	/* Editorial cards with CSS Subgrid alignment across siblings */
 	.card-grid {
 		grid-auto-rows: auto;
+		row-gap: var(--space-m);
+		column-gap: var(--space-m);
 	}
 
 	.editorial-card {
 		display: grid;
-		grid-template-rows: auto 1fr auto;
+		grid-row: span 3;
+		grid-template-rows: subgrid;
 		row-gap: var(--space-xs);
 		border-radius: var(--radius-md);
 		--box-bg: var(--color-surface-subtle);
 		border-color: var(--color-border);
 		transition: border-color 150ms ease;
-	}
-
-	@supports (grid-template-rows: subgrid) {
-		.card-grid {
-			row-gap: var(--space-m);
-			column-gap: var(--space-m);
-		}
-
-		.editorial-card {
-			grid-row: span 3;
-			grid-template-rows: subgrid;
-			row-gap: var(--space-xs);
-		}
 	}
 
 	@media (prefers-reduced-motion: reduce) {
