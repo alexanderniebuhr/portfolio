@@ -26,76 +26,49 @@
 		--palette-accent-strong-light: #7c2f13;
 		--palette-accent-strong-dark: #f2a888;
 
-		/* Semantic color tokens — Baseline Widely Available fallback */
-		--color-surface: var(--palette-surface-light);
-		--color-surface-subtle: var(--palette-surface-subtle-light);
-		--color-text: var(--palette-text-light);
-		--color-text-muted: var(--palette-text-muted-light);
-		--color-border: var(--palette-border-light);
-		--color-border-strong: var(--palette-border-strong-light);
-		--color-accent: var(--palette-accent-light);
-		--color-accent-strong: var(--palette-accent-strong-light);
+		/* Semantic color tokens — light-dark() follows the element's color-scheme */
+		--color-surface: light-dark(
+			var(--palette-surface-light),
+			var(--palette-surface-dark)
+		);
+		--color-surface-subtle: light-dark(
+			var(--palette-surface-subtle-light),
+			var(--palette-surface-subtle-dark)
+		);
+		--color-text: light-dark(
+			var(--palette-text-light),
+			var(--palette-text-dark)
+		);
+		--color-text-muted: light-dark(
+			var(--palette-text-muted-light),
+			var(--palette-text-muted-dark)
+		);
+		--color-border: light-dark(
+			var(--palette-border-light),
+			var(--palette-border-dark)
+		);
+		--color-border-strong: light-dark(
+			var(--palette-border-strong-light),
+			var(--palette-border-strong-dark)
+		);
+		--color-accent: light-dark(
+			var(--palette-accent-light),
+			var(--palette-accent-dark)
+		);
+		--color-accent-strong: light-dark(
+			var(--palette-accent-strong-light),
+			var(--palette-accent-strong-dark)
+		);
 
 		/* Inverted surface tokens (used by Every Layout's .box.invert) */
-		--color-invert-bg: var(--palette-text-light);
-		--color-invert-text: var(--palette-surface-light);
-
-		@media (prefers-color-scheme: dark) {
-			--color-surface: var(--palette-surface-dark);
-			--color-surface-subtle: var(--palette-surface-subtle-dark);
-			--color-text: var(--palette-text-dark);
-			--color-text-muted: var(--palette-text-muted-dark);
-			--color-border: var(--palette-border-dark);
-			--color-border-strong: var(--palette-border-strong-dark);
-			--color-accent: var(--palette-accent-dark);
-			--color-accent-strong: var(--palette-accent-strong-dark);
-			--color-invert-bg: var(--palette-text-dark);
-			--color-invert-text: var(--palette-surface-dark);
-		}
-
-		/* Progressive enhancement: CSS light-dark() responds to element-level color-scheme */
-		@supports (color: light-dark(white, black)) {
-			--color-surface: light-dark(
-				var(--palette-surface-light),
-				var(--palette-surface-dark)
-			);
-			--color-surface-subtle: light-dark(
-				var(--palette-surface-subtle-light),
-				var(--palette-surface-subtle-dark)
-			);
-			--color-text: light-dark(
-				var(--palette-text-light),
-				var(--palette-text-dark)
-			);
-			--color-text-muted: light-dark(
-				var(--palette-text-muted-light),
-				var(--palette-text-muted-dark)
-			);
-			--color-border: light-dark(
-				var(--palette-border-light),
-				var(--palette-border-dark)
-			);
-			--color-border-strong: light-dark(
-				var(--palette-border-strong-light),
-				var(--palette-border-strong-dark)
-			);
-			--color-accent: light-dark(
-				var(--palette-accent-light),
-				var(--palette-accent-dark)
-			);
-			--color-accent-strong: light-dark(
-				var(--palette-accent-strong-light),
-				var(--palette-accent-strong-dark)
-			);
-			--color-invert-bg: light-dark(
-				var(--palette-text-light),
-				var(--palette-text-dark)
-			);
-			--color-invert-text: light-dark(
-				var(--palette-surface-light),
-				var(--palette-surface-dark)
-			);
-		}
+		--color-invert-bg: light-dark(
+			var(--palette-text-light),
+			var(--palette-text-dark)
+		);
+		--color-invert-text: light-dark(
+			var(--palette-surface-light),
+			var(--palette-surface-dark)
+		);
 
 		/* Browser UI theming */
 		accent-color: var(--color-accent);
