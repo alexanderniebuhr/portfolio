@@ -33,23 +33,42 @@ steps {
       "mise.toml",
     )
   }
-  // Verifies each action SHA pinned in the workflows still matches the tag in its
-  // # vX.Y.Z comment. The workflows keep the full SHAs; CI re-checks them against GitHub.
   ["action_pins"] {
     glob = List(".github/workflows/*.yml", ".github/actions-lock.json")
     check = "node scripts/actions-lock.ts"
+  }
+  ["comments"] {
+    glob = List(
+      "**/*.ts",
+      "**/*.mts",
+      "**/*.cts",
+      "**/*.tsx",
+      "**/*.js",
+      "**/*.mjs",
+      "**/*.cjs",
+      "**/*.jsx",
+      "**/*.css",
+      "**/*.astro",
+      "**/*.html",
+      "**/*.svg",
+      "**/*.json",
+      "**/*.jsonc",
+      "**/*.yaml",
+      "**/*.yml",
+      "**/*.toml",
+      "**/*.pkl",
+      ".gitignore",
+    )
+    exclude = List("aube-lock.yaml", "mise.lock", ".agents/**", ".claude/**")
+    check = "node scripts/lint-comments.ts {{files}}"
   }
 }
 
 hooks {
   ["pre-commit"] {
     steps {
-      ["gitleaks"] = (Builtins.gitleaks) {
-        scan = "staged"
-      }
+      ["kingfisher"] = Builtins.kingfisher
       ["hk_validate"] = Builtins.hk_validate
-      // Read-only: --no-install keeps aube from rewriting aube-lock.yaml while hk
-      // has it stashed, and --frozen-lockfile fails on drift instead of re-resolving.
       ["typecheck"] {
         check = "aube install --frozen-lockfile && aubr --no-install check"
         cache = true
@@ -67,10 +86,8 @@ hooks {
   }
   ["pre-push"] {
     steps {
-      // Scans every pushed commit, so a secret added in one commit and removed in a later one,
-      // or committed with HK=0, is still caught before it leaves the machine.
-      ["gitleaks"] = (Builtins.gitleaks) {
-        scan = "commits"
+      ["kingfisher"] {
+        check = "kingfisher scan . --git-history full --no-update-check --no-validate --quiet"
       }
     }
   }

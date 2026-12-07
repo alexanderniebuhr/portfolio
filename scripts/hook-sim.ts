@@ -1,12 +1,3 @@
-// Simulates the pre-commit hook against the index only.
-//
-//   node scripts/hook-sim.ts
-//
-// `hk run pre-commit` stashes unstaged changes. A check step that rewrites a
-// tracked file while it is stashed cannot be restored, so this stages nothing
-// and uses --staged, which reads the index instead. It also fails when the hook
-// modified tracked files, the read-only invariant required by hk.pkl.
-
 import { spawnSync } from "node:child_process";
 
 function git(args: string[]): string {

@@ -23,8 +23,15 @@ interface PdfPage {
 	readonly links: LinkAnnotation[];
 }
 
-// Adobe AFM Helvetica (regular) widths in 1/1000 em for ASCII 32..126
-const HELVETICA_WIDTHS: readonly number[] = [
+const ASCII_PRINTABLE_MIN = 32;
+const ASCII_PRINTABLE_MAX = 126;
+const EM_UNITS_PER_POINT = 1000;
+const UNMAPPED_CHAR_BYTE = "?".charCodeAt(0);
+const PDF_1_4_BINARY_HEADER = "%PDF-1.4\n%\xE2\xE3\xCF\xD3\n";
+
+export const FOOTER_COMMAND_COUNT = 3;
+
+const HELVETICA_ASCII_WIDTHS_EM_THOUSANDTHS: readonly number[] = [
 	278, 278, 355, 556, 556, 889, 667, 191, 333, 333, 389, 584, 278, 333, 278,
 	278, 556, 556, 556, 556, 556, 556, 556, 556, 556, 556, 278, 278, 584, 584,
 	584, 556, 1015, 667, 667, 722, 722, 667, 611, 778, 722, 278, 500, 667, 556,
@@ -34,8 +41,7 @@ const HELVETICA_WIDTHS: readonly number[] = [
 	500, 334, 260, 334, 584,
 ];
 
-// Adobe AFM Helvetica-Bold widths in 1/1000 em for ASCII 32..126
-const HELVETICA_BOLD_WIDTHS: readonly number[] = [
+const HELVETICA_BOLD_ASCII_WIDTHS_EM_THOUSANDTHS: readonly number[] = [
 	278, 333, 474, 556, 556, 889, 722, 238, 333, 333, 389, 584, 278, 333, 278,
 	278, 556, 556, 556, 556, 556, 556, 556, 556, 556, 556, 333, 333, 584, 584,
 	584, 611, 975, 722, 722, 722, 722, 667, 611, 778, 722, 278, 556, 722, 611,
@@ -45,45 +51,49 @@ const HELVETICA_BOLD_WIDTHS: readonly number[] = [
 	500, 389, 280, 389, 584,
 ];
 
-const WIN_ANSI_EXTENDED: Record<number, { code: number; width: number }> = {
-	8211: { code: 0x96, width: 556 }, // en dash –
-	8212: { code: 0x97, width: 1000 }, // em dash —
-	8216: { code: 0x91, width: 222 }, // left single quote ‘
-	8217: { code: 0x92, width: 222 }, // right single quote ’
-	8220: { code: 0x93, width: 333 }, // left double quote “
-	8221: { code: 0x94, width: 333 }, // right double quote ”
-	8226: { code: 0x95, width: 350 }, // bullet •
-	183: { code: 0xb7, width: 278 }, // middle dot ·
-	215: { code: 0xd7, width: 584 }, // multiplication sign ×
-	196: { code: 0xc4, width: 667 }, // Ä
-	214: { code: 0xd6, width: 778 }, // Ö
-	220: { code: 0xdc, width: 722 }, // Ü
-	228: { code: 0xe4, width: 556 }, // ä
-	246: { code: 0xf6, width: 556 }, // ö
-	252: { code: 0xfc, width: 556 }, // ü
-	223: { code: 0xdf, width: 611 }, // ß
-	233: { code: 0xe9, width: 556 }, // é
-	167: { code: 0xa7, width: 556 }, // §
+const WIN_ANSI_EXTENDED: Record<string, { code: number; width: number }> = {
+	"–": { code: 0x96, width: 556 },
+	"—": { code: 0x97, width: 1000 },
+	"‘": { code: 0x91, width: 222 },
+	"’": { code: 0x92, width: 222 },
+	"“": { code: 0x93, width: 333 },
+	"”": { code: 0x94, width: 333 },
+	"•": { code: 0x95, width: 350 },
+	"·": { code: 0xb7, width: 278 },
+	"×": { code: 0xd7, width: 584 },
+	Ä: { code: 0xc4, width: 667 },
+	Ö: { code: 0xd6, width: 778 },
+	Ü: { code: 0xdc, width: 722 },
+	ä: { code: 0xe4, width: 556 },
+	ö: { code: 0xf6, width: 556 },
+	ü: { code: 0xfc, width: 556 },
+	ß: { code: 0xdf, width: 611 },
+	é: { code: 0xe9, width: 556 },
+	"§": { code: 0xa7, width: 556 },
 };
 
-const PAGE_WIDTH = 595.28; // A4 width in pt
-const PAGE_HEIGHT = 841.89; // A4 height in pt
+const A4_WIDTH_PT = 595.28;
+const A4_HEIGHT_PT = 841.89;
 const MARGIN_X = 48;
 const MARGIN_TOP = 48;
 const MARGIN_BOTTOM = 48;
-const CONTENT_WIDTH = PAGE_WIDTH - MARGIN_X * 2;
+const CONTENT_WIDTH = A4_WIDTH_PT - MARGIN_X * 2;
 
 const COLOR_INK = "0.102 0.098 0.090";
 const COLOR_MUTED = "0.329 0.318 0.294";
 const COLOR_ACCENT = "0.612 0.239 0.102";
 const COLOR_RULE = "0.839 0.827 0.796";
 
-function charWidth(codePoint: number, font: FontKey): number {
-	if (codePoint >= 32 && codePoint <= 126) {
-		const table = font === "F2" ? HELVETICA_BOLD_WIDTHS : HELVETICA_WIDTHS;
-		return table[codePoint - 32] ?? 556;
+function charWidth(ch: string, font: FontKey): number {
+	const codePoint = ch.codePointAt(0) ?? ASCII_PRINTABLE_MIN;
+	if (codePoint >= ASCII_PRINTABLE_MIN && codePoint <= ASCII_PRINTABLE_MAX) {
+		const table =
+			font === "F2"
+				? HELVETICA_BOLD_ASCII_WIDTHS_EM_THOUSANDTHS
+				: HELVETICA_ASCII_WIDTHS_EM_THOUSANDTHS;
+		return table[codePoint - ASCII_PRINTABLE_MIN] ?? 556;
 	}
-	const ext = WIN_ANSI_EXTENDED[codePoint];
+	const ext = WIN_ANSI_EXTENDED[ch];
 	if (ext) return ext.width;
 	return 556;
 }
@@ -91,21 +101,20 @@ function charWidth(codePoint: number, font: FontKey): number {
 function measureText(text: string, font: FontKey, size: number): number {
 	let total = 0;
 	for (const ch of text) {
-		const cp = ch.codePointAt(0) ?? 32;
-		total += charWidth(cp, font);
+		total += charWidth(ch, font);
 	}
-	return (total * size) / 1000;
+	return (total * size) / EM_UNITS_PER_POINT;
 }
 
 function encodePdfString(text: string): string {
 	let out = "(";
 	for (const ch of text) {
-		const cp = ch.codePointAt(0) ?? 32;
-		let byte = 0x3f; // '?'
-		if (cp >= 32 && cp <= 126) {
+		const cp = ch.codePointAt(0) ?? ASCII_PRINTABLE_MIN;
+		let byte = UNMAPPED_CHAR_BYTE;
+		if (cp >= ASCII_PRINTABLE_MIN && cp <= ASCII_PRINTABLE_MAX) {
 			byte = cp;
 		} else {
-			const ext = WIN_ANSI_EXTENDED[cp];
+			const ext = WIN_ANSI_EXTENDED[ch];
 			if (ext) {
 				byte = ext.code;
 			}
@@ -161,13 +170,13 @@ class CvPdfBuilder {
 	constructor() {
 		this.currentPage = { commands: [], links: [] };
 		this.pages.push(this.currentPage);
-		this.y = PAGE_HEIGHT - MARGIN_TOP;
+		this.y = A4_HEIGHT_PT - MARGIN_TOP;
 	}
 
 	private newPage(): void {
 		this.currentPage = { commands: [], links: [] };
 		this.pages.push(this.currentPage);
-		this.y = PAGE_HEIGHT - MARGIN_TOP;
+		this.y = A4_HEIGHT_PT - MARGIN_TOP;
 	}
 
 	ensureSpace(height: number): void {
@@ -372,7 +381,6 @@ class CvPdfBuilder {
 			const entry = EXPERIENCE[idx];
 			if (!entry) continue;
 
-			// Keep each experience entry unbroken on a single page
 			const { height, wrapMeta, metaText, metaWidth } =
 				this.measureExperienceEntry(entry);
 			this.ensureSpace(height);
@@ -521,7 +529,6 @@ class CvPdfBuilder {
 			return objects.length;
 		};
 
-		// Reserve 1: Catalog, 2: Pages, 3: F1 Helvetica, 4: F2 Helvetica-Bold, 5: Info
 		const catalogId = addObject("");
 		const pagesId = addObject("");
 		const fontRegularId = addObject(
@@ -557,7 +564,7 @@ class CvPdfBuilder {
 					: "";
 
 			const pageId = addObject(
-				`<< /Type /Page /Parent ${pagesId} 0 R /MediaBox [0 0 ${fmt(PAGE_WIDTH)} ${fmt(PAGE_HEIGHT)}] /Resources << /Font << /F1 ${fontRegularId} 0 R /F2 ${fontBoldId} 0 R >> >> /Contents ${contentId} 0 R${annotsEntry} >>`,
+				`<< /Type /Page /Parent ${pagesId} 0 R /MediaBox [0 0 ${fmt(A4_WIDTH_PT)} ${fmt(A4_HEIGHT_PT)}] /Resources << /Font << /F1 ${fontRegularId} 0 R /F2 ${fontBoldId} 0 R >> >> /Contents ${contentId} 0 R${annotsEntry} >>`,
 			);
 			pageIds.push(pageId);
 		}
@@ -577,8 +584,7 @@ class CvPdfBuilder {
 			byteLength += bytes.length;
 		};
 
-		// Header with binary marker comment per PDF 1.4 spec
-		pushText("%PDF-1.4\n%\xE2\xE3\xCF\xD3\n");
+		pushText(PDF_1_4_BINARY_HEADER);
 
 		for (let i = 0; i < objects.length; i++) {
 			offsets.push(byteLength);

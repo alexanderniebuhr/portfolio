@@ -1,11 +1,3 @@
-// Keeps the SHA pins in .github/workflows/*.yml accompanied by a lock that
-// records which tag each SHA resolved to, and verifies in CI that the tag has
-// not moved upstream. Workflows keep the full SHA as the runtime pin.
-//
-//   node scripts/actions-lock.ts            offline: lock matches the workflows
-//   node scripts/actions-lock.ts --remote   also re-resolve each tag with gh
-//   node scripts/actions-lock.ts --write    rewrite the lock (needs gh auth)
-
 import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -18,15 +10,14 @@ const lockPath = join(root, ".github", "actions-lock.json");
 const write = process.argv.includes("--write");
 const remote = process.argv.includes("--remote") || write;
 
-const pinPattern =
-	/^\s*(?:-\s+)?uses:\s+([\w.-]+\/[\w.-]+(?:\/[^\s@]+)?)@([0-9a-f]{40})\s+#\s*(\S+)\s*$/gm;
-const bareShaPattern =
+const shaPinPattern =
 	/^\s*(?:-\s+)?uses:\s+([\w.-]+\/[\w.-]+(?:\/[^\s@]+)?)@([0-9a-f]{40})\s*$/gm;
+const unpinnedUsesPattern =
+	/^\s*(?:-\s+)?uses:\s+([\w.-]+\/[\w.-]+(?:\/[^\s@]+)?)@(\S+)(?:\s+.*)?$/gm;
 
 interface Pin {
 	action: string;
 	commit: string;
-	tag: string;
 	workflow: string;
 }
 
@@ -51,11 +42,10 @@ function readPins(): Pin[] {
 	const pins: Pin[] = [];
 	for (const name of workflowFiles()) {
 		const source = readFileSync(join(workflowsDir, name), "utf8");
-		for (const match of source.matchAll(pinPattern)) {
-			const [, action, commit, tag] = match;
-			if (action === undefined || commit === undefined || tag === undefined)
-				continue;
-			pins.push({ action, commit, tag, workflow: name });
+		for (const match of source.matchAll(shaPinPattern)) {
+			const [, action, commit] = match;
+			if (action === undefined || commit === undefined) continue;
+			pins.push({ action, commit, workflow: name });
 		}
 	}
 	return pins;
@@ -87,49 +77,71 @@ function key(pin: Pin): string {
 }
 
 const pins = readPins();
+const existingLock = loadLock();
 const problems: string[] = [];
 
 if (write) {
 	const lock: Lock = { version: 1, pins: {} };
-	for (const pin of pins.sort((a, b) => key(a).localeCompare(key(b)))) {
-		lock.pins[key(pin)] = resolve(pin.action, pin.tag);
+	const uniquePins = new Map<string, Pin>();
+	for (const pin of pins) {
+		uniquePins.set(key(pin), pin);
+	}
+	for (const id of [...uniquePins.keys()].sort()) {
+		const pin = uniquePins.get(id);
+		if (!pin) continue;
+		const existing = existingLock.pins[id];
+		if (existing === undefined) {
+			problems.push(
+				`${id} (${pin.workflow}) has no tag entry in .github/actions-lock.json`,
+			);
+			continue;
+		}
+		lock.pins[id] = resolve(pin.action, existing.tag);
+	}
+	if (problems.length > 0) {
+		for (const problem of problems) console.error(`✖ ${problem}`);
+		process.exit(1);
 	}
 	writeFileSync(lockPath, `${JSON.stringify(lock, null, "\t")}\n`);
 	console.log(
 		`Wrote ${Object.keys(lock.pins).length} pins to .github/actions-lock.json`,
 	);
 } else {
-	const lock = loadLock();
 	const seen = new Set<string>();
 
 	for (const name of workflowFiles()) {
 		const source = readFileSync(join(workflowsDir, name), "utf8");
-		for (const match of source.matchAll(bareShaPattern)) {
-			const [, action, commit] = match;
-			problems.push(`${action}@${commit} (${name}) needs a # vX.Y.Z comment`);
+		for (const match of source.matchAll(unpinnedUsesPattern)) {
+			const [line, action, ref] = match;
+			if (!action || !ref) continue;
+			if (!/^[0-9a-f]{40}$/.test(ref) || line.includes("#")) {
+				problems.push(
+					`${action}@${ref} (${name}) must be a bare 40-char SHA pin tracked in .github/actions-lock.json`,
+				);
+			}
 		}
 	}
 
 	for (const pin of pins) {
 		const id = key(pin);
 		seen.add(id);
-		const entry = lock.pins[id];
+		const entry = existingLock.pins[id];
 		if (entry === undefined) {
 			problems.push(
 				`${id} (${pin.workflow}) is missing from .github/actions-lock.json`,
 			);
 			continue;
 		}
-		if (entry.tag !== pin.tag) {
+		if (entry.commit !== pin.commit) {
 			problems.push(
-				`${id} is tagged ${pin.tag} in ${pin.workflow} but ${entry.tag} in the lock`,
+				`${id} (${pin.workflow}) does not match commit ${entry.commit} in .github/actions-lock.json`,
 			);
 		}
 		if (!remote) continue;
 		const live = resolve(pin.action, entry.tag);
 		if (live.commit !== pin.commit) {
 			problems.push(
-				`${pin.tag} now points to ${live.commit}, but ${pin.workflow} pins ${pin.commit}`,
+				`${entry.tag} now points to ${live.commit}, but ${pin.workflow} pins ${pin.commit}`,
 			);
 		}
 		if (
@@ -142,9 +154,10 @@ if (write) {
 		}
 	}
 
-	for (const id of Object.keys(lock.pins)) {
-		if (!seen.has(id))
+	for (const id of Object.keys(existingLock.pins)) {
+		if (!seen.has(id)) {
 			problems.push(`${id} is in the lock but no workflow pins it`);
+		}
 	}
 
 	if (problems.length > 0) {

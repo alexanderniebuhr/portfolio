@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { EXPERIENCE, LINKS, PROJECTS, SITE } from "../src/data/profile.ts";
-import { generateCvPdf } from "../src/lib/pdf.ts";
+import { FOOTER_COMMAND_COUNT, generateCvPdf } from "../src/lib/pdf.ts";
 
 describe("generateCvPdf", () => {
 	const bytes = generateCvPdf();
@@ -102,8 +102,7 @@ describe("generateCvPdf", () => {
 		const streamRegex = /<< \/Length \d+ >>\nstream\n([\s\S]*?)\nendstream/g;
 		for (const match of raw.matchAll(streamRegex)) {
 			const commands = (match[1] ?? "").split("\n").filter(Boolean);
-			// Footer adds 3 commands at the end (rule + left title + right page number)
-			const bodyCommands = commands.slice(0, -3);
+			const bodyCommands = commands.slice(0, -FOOTER_COMMAND_COUNT);
 			const lastBodyCmd = bodyCommands.at(-1) ?? "";
 			const secondLastBodyCmd = bodyCommands.at(-2) ?? "";
 			assert.ok(

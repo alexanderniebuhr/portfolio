@@ -2,7 +2,11 @@ import cloudflare from "@astrojs/cloudflare";
 import sitemap from "@astrojs/sitemap";
 import { defineConfig, logHandlers, svgoOptimizer } from "astro/config";
 import browserslist from "browserslist";
-import { browserslistToTargets } from "lightningcss";
+import {
+	browserslistToTargets,
+	type Targets,
+	transform as transformCss,
+} from "lightningcss";
 
 const isProductionBuild =
 	process.argv.includes("build") || process.env.CI === "true";
@@ -11,21 +15,43 @@ const cssTargets = browserslistToTargets(
 	browserslist(["baseline widely available"]),
 );
 
-// Vite's CSS minifier ignores `css.lightningcss.targets` and compiles for `build.cssTarget`
-// (esbuild format, defaulting to Vite's own older baseline list), so give it the same targets.
-const ESBUILD_BROWSERS = [
-	["chrome", "chrome"],
-	["edge", "edge"],
-	["firefox", "firefox"],
-	["safari", "safari"],
-	["ios_saf", "ios"],
-] as const;
-const cssTarget = ESBUILD_BROWSERS.flatMap(([key, name]) => {
-	const version = cssTargets[key];
-	return version === undefined
-		? []
-		: [`${name}${version >> 16}.${(version >> 8) & 0xff}`];
-});
+function lightningCssMinifyPlugin(targets: Targets) {
+	return {
+		name: "lightningcss-minify-targets",
+		enforce: "post" as const,
+		generateBundle(
+			_options: unknown,
+			bundle: Record<
+				string,
+				{ type: string; fileName: string; source?: string | Uint8Array }
+			>,
+		) {
+			for (const output of Object.values(bundle)) {
+				if (
+					output.type !== "asset" ||
+					!output.fileName.endsWith(".css") ||
+					output.source === undefined
+				) {
+					continue;
+				}
+				const sourceBytes =
+					typeof output.source === "string"
+						? Buffer.from(output.source)
+						: Buffer.from(output.source);
+				const { code } = transformCss({
+					filename: output.fileName,
+					code: sourceBytes,
+					targets,
+					minify: true,
+					drafts: {
+						customMedia: true,
+					},
+				});
+				output.source = Buffer.from(code).toString("utf8");
+			}
+		},
+	};
+}
 
 export default defineConfig({
 	site: "https://alexanderniebuhr.me",
@@ -49,8 +75,9 @@ export default defineConfig({
 	},
 	vite: {
 		build: {
-			cssTarget,
+			cssMinify: false,
 		},
+		plugins: [lightningCssMinifyPlugin(cssTargets)],
 		css: {
 			transformer: "lightningcss",
 			lightningcss: {

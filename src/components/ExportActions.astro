@@ -224,7 +224,6 @@ const copyOptions = [
 			);
 		} else {
 			document.addEventListener("click", (event) => {
-				// Respect handlers that already canceled the button's activation.
 				if (event.defaultPrevented) return;
 				if (!(event.target instanceof Element)) return;
 				const button = event.target.closest<HTMLElement>(
