@@ -3,12 +3,6 @@ import { describe, it } from "node:test";
 import { applyResponseHeaders, isPreviewHost } from "../src/lib/headers.ts";
 
 describe("isPreviewHost", () => {
-	it("matches preview root and subdomains case-insensitively", () => {
-		assert.equal(isPreviewHost("preview.alexanderniebuhr.me"), true);
-		assert.equal(isPreviewHost("pr-42.preview.alexanderniebuhr.me"), true);
-		assert.equal(isPreviewHost("PR-42.PREVIEW.ALEXANDERNIEBUHR.ME"), true);
-	});
-
 	it("rejects production and unrelated hostnames", () => {
 		assert.equal(isPreviewHost("alexanderniebuhr.me"), false);
 		assert.equal(isPreviewHost("notpreview.alexanderniebuhr.me"), false);

@@ -30,7 +30,7 @@ Type-check with TypeScript 7.1 (`.astro` files via `@astrojs/ts-content-mapper`)
 aubr check
 ```
 
-Run unit tests (PDF generation, export builders, response headers)
+Run unit tests (PDF generation, response headers, CSS typography bounds, CST comment linter)
 
 ```shell
 aubr test

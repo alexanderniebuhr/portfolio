@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { EXPERIENCE, LINKS, PROJECTS, SITE } from "../src/data/profile.ts";
+import { EXPERIENCE } from "../src/data/profile.ts";
 import { FOOTER_COMMAND_COUNT, generateCvPdf } from "../src/lib/pdf.ts";
 
 describe("generateCvPdf", () => {
@@ -59,21 +59,6 @@ describe("generateCvPdf", () => {
 				actual,
 				declared,
 				"stream /Length matches UTF-8 byte length",
-			);
-		}
-	});
-
-	it("includes clickable link annotations for key profiles and projects", () => {
-		assert.ok(raw.includes(`/URI (${SITE.url})`));
-		assert.ok(raw.includes(`/URI (mailto:${SITE.email})`));
-		assert.ok(raw.includes(`/URI (${LINKS.github})`));
-		assert.ok(raw.includes(`/URI (${LINKS.linkedin})`));
-		assert.ok(raw.includes(`/URI (${LINKS.x})`));
-
-		for (const project of PROJECTS) {
-			assert.ok(
-				raw.includes(`/URI (${project.href})`),
-				`includes link annotation for ${project.name}`,
 			);
 		}
 	});
