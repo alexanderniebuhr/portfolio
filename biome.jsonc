@@ -57,14 +57,22 @@
 			},
 			"nursery": {
 				"noAstroComponentDefaultExport": "error",
+				"noDuplicateExports": "error",
+				"noDuplicateIfBranches": "error",
 				"noImmediateMutation": "error",
 				"noLateCurrentTargetAccess": "error",
 				"noMisusedSpread": "error",
+				"noMixedReturns": "error",
+				"noMutableExports": "error",
+				"noNegatedComparison": "error",
 				"noTripleSlashReference": "error",
 				"noUselessDefaultAssignment": "error",
 				"noYamlEmptyMapValues": "error",
 				"noYamlEmptySequenceEntries": "error",
+				"useConsistentExistenceIndexCheck": "error",
+				"useCustomErrorDefinition": "error",
 				"useEarlyContinue": "error",
+				"useNegativeIndex": "error",
 				"usePackageJsonValidLicense": "error",
 				"useValidNamespaceImports": "error"
 			}
