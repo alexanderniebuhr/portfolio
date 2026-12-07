@@ -75,6 +75,24 @@ jobs:
         env:
           IGNORED_ADVISORIES: CVE-2026-124039
 
+      # Guards the read-only hook invariant in hk.pkl: an unlocked "aubr check" lets
+      # aube rewrite aube-lock.yaml while hk has it stashed, and hk cannot restore it.
+      - name: Verify hook read-only invariant
+        run: |
+          set -eu
+          grep -q -- 'aube install --frozen-lockfile' hk.pkl || {
+            echo "::error title=hk invariant::hk.pkl must install with --frozen-lockfile before checking."
+            exit 1
+          }
+          grep -q -- 'aubr --no-install check' hk.pkl || {
+            echo "::error title=hk invariant::hk.pkl must type-check with 'aubr --no-install check'."
+            exit 1
+          }
+          if grep -qE 'aubr[[:space:]]+check' hk.pkl; then
+            echo "::error title=hk invariant::'aubr check' re-installs dependencies and can rewrite aube-lock.yaml."
+            exit 1
+          fi
+
       - name: Install dependencies
         run: |
           aube install --frozen-lockfile

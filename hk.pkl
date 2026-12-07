@@ -48,8 +48,10 @@ hooks {
         scan = "staged"
       }
       ["hk_validate"] = Builtins.hk_validate
+      // Read-only: --no-install keeps aube from rewriting aube-lock.yaml while hk
+      // has it stashed, and --frozen-lockfile fails on drift instead of re-resolving.
       ["typecheck"] {
-        check = "aubr check"
+        check = "aube install --frozen-lockfile && aubr --no-install check"
         cache = true
         cache_inputs = List(
           "**/*.ts",
