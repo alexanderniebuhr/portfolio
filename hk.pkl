@@ -33,6 +33,12 @@ steps {
       "mise.toml",
     )
   }
+  // Verifies each action SHA pinned in the workflows still matches the tag in its
+  // # vX.Y.Z comment. The workflows keep the full SHAs; CI re-checks them against GitHub.
+  ["action_pins"] {
+    glob = List(".github/workflows/*.yml", ".github/actions-lock.json")
+    check = "node scripts/actions-lock.ts"
+  }
 }
 
 hooks {

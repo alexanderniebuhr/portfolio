@@ -49,6 +49,13 @@ jobs:
       - name: Verify mise.lock
         run: mise lock --check
 
+      # The workflows pin full SHAs; this checks each pin still matches the tag in its
+      # # vX.Y.Z comment, so a moved upstream tag fails the build instead of running.
+      - name: Verify action pins
+        run: node scripts/actions-lock.ts --remote
+        env:
+          GH_TOKEN: ${{ github.token }}
+
       # Fails when a tool version in mise.toml has a known OSV.dev advisory that is not in
       # IGNORED_ADVISORIES. CVE-2026-124039 (gitleaks through 8.30.1 writes `--report-path` files
       # world-readable) is ignored: hk's gitleaks steps never write a report, and no fixed gitleaks

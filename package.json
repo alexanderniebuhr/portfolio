@@ -8,6 +8,8 @@
 		"dev": "astro dev",
 		"types": "cf workers types",
 		"check": "cf workers types && astro sync && tsc --noEmit --runExternalCode",
+		"actions:check": "node scripts/actions-lock.ts",
+		"actions:lock": "node scripts/actions-lock.ts --write",
 		"test": "node --test test/*.test.ts",
 		"build": "cf build",
 		"preview": "cf build && astro preview",
