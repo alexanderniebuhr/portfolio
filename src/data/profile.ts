@@ -33,6 +33,20 @@ export interface CapabilityGroup {
 	readonly items: string;
 }
 
+export interface CertificationItem {
+	readonly title: string;
+	readonly issuer: string;
+	readonly kind: "certification" | "course";
+	readonly issued: string;
+	readonly expires?: string;
+	readonly summary: string;
+	readonly courseUrl: string;
+	readonly credentialUrl?: string;
+	readonly pdfHref: string;
+	readonly pdfFilename: string;
+	readonly featured?: boolean;
+}
+
 export const SITE = {
 	name: "Alexander Niebuhr",
 	role: "Staff Engineer & Astro Core Maintainer",
@@ -301,5 +315,116 @@ export const CAPABILITIES: readonly CapabilityGroup[] = [
 		title: "Languages",
 		items:
 			"German (Native), English (Full professional proficiency), French & Spanish (Elementary).",
+	},
+] as const;
+
+export const CERTIFICATIONS: readonly CertificationItem[] = [
+	{
+		title: "Claude Certified Architect – Professional",
+		issuer: "Anthropic",
+		kind: "certification",
+		issued: "Dec 2026",
+		expires: "Dec 2027",
+		summary:
+			"Enterprise-scale Claude solution architecture spanning integration design, evaluation suites, observability, layered guardrails, and production governance.",
+		courseUrl:
+			"https://anthropic-partners.skilljar.com/claude-certified-architect-professional-certification",
+		credentialUrl:
+			"https://www.credly.com/badges/3c91c4f7-89c4-41eb-9e68-e2269d2ba904",
+		pdfHref: "/certifications/claude-certified-architect-professional.pdf",
+		pdfFilename:
+			"alexander-niebuhr-claude-certified-architect-professional.pdf",
+		featured: true,
+	},
+	{
+		title: "Model Context Protocol: Advanced Topics",
+		issuer: "Anthropic Academy",
+		kind: "course",
+		issued: "Dec 2026",
+		summary:
+			"Production MCP server patterns including sampling, progress and logging notifications, roots-based file access, and stdio / StreamableHTTP transports.",
+		courseUrl:
+			"https://anthropic.skilljar.com/model-context-protocol-advanced-topics",
+		pdfHref: "/certifications/model-context-protocol-advanced-topics.pdf",
+		pdfFilename: "alexander-niebuhr-model-context-protocol-advanced-topics.pdf",
+	},
+	{
+		title: "Claude Code in Action",
+		issuer: "Anthropic Academy",
+		kind: "course",
+		issued: "Dec 2026",
+		summary:
+			"Steering long Claude Code sessions with CLAUDE.md, skills, hooks, permission modes, headless CI automation, and autonomous run verification.",
+		courseUrl: "https://anthropic.skilljar.com/claude-code-in-action",
+		pdfHref: "/certifications/claude-code-in-action.pdf",
+		pdfFilename: "alexander-niebuhr-claude-code-in-action.pdf",
+	},
+	{
+		title: "Introduction to Model Context Protocol",
+		issuer: "Anthropic Academy",
+		kind: "course",
+		issued: "Dec 2026",
+		summary:
+			"Building Model Context Protocol servers and clients from scratch around tools, resources, and prompts.",
+		courseUrl:
+			"https://anthropic.skilljar.com/introduction-to-model-context-protocol",
+		pdfHref: "/certifications/introduction-to-model-context-protocol.pdf",
+		pdfFilename: "alexander-niebuhr-introduction-to-model-context-protocol.pdf",
+	},
+	{
+		title: "Claude with the Anthropic API",
+		issuer: "Anthropic Academy",
+		kind: "course",
+		issued: "Dec 2026",
+		summary:
+			"End-to-end Claude API engineering covering prompt evaluation, tool use, RAG pipelines, prompt caching, multimodal inputs, and agent workflows.",
+		courseUrl: "https://anthropic.skilljar.com/claude-with-the-anthropic-api",
+		pdfHref: "/certifications/claude-with-the-anthropic-api.pdf",
+		pdfFilename: "alexander-niebuhr-claude-with-the-anthropic-api.pdf",
+	},
+	{
+		title: "Claude with Amazon Bedrock",
+		issuer: "Anthropic Academy",
+		kind: "course",
+		issued: "Dec 2026",
+		summary:
+			"Deploying and integrating Claude models on AWS Bedrock with structured outputs, tool calling, RAG, prompt caching, and evaluation workflows.",
+		courseUrl: "https://anthropic.skilljar.com/claude-in-amazon-bedrock",
+		pdfHref: "/certifications/claude-with-amazon-bedrock.pdf",
+		pdfFilename: "alexander-niebuhr-claude-with-amazon-bedrock.pdf",
+	},
+	{
+		title: "Claude with Google Vertex AI",
+		issuer: "Anthropic Academy",
+		kind: "course",
+		issued: "Dec 2026",
+		summary:
+			"Integrating and operating Claude models on Google Cloud Vertex AI across streaming APIs, tool use, retrieval pipelines, and production patterns.",
+		courseUrl: "https://anthropic.skilljar.com/claude-with-google-vertex",
+		pdfHref: "/certifications/claude-with-google-vertex-ai.pdf",
+		pdfFilename: "alexander-niebuhr-claude-with-google-vertex-ai.pdf",
+	},
+	{
+		title: "Claude 101",
+		issuer: "Anthropic Academy",
+		kind: "course",
+		issued: "Dec 2026",
+		summary:
+			"Core Claude features, projects, artifacts, skills, tool integrations, and research workflows.",
+		courseUrl: "https://anthropic.skilljar.com/claude-101",
+		pdfHref: "/certifications/claude-101.pdf",
+		pdfFilename: "alexander-niebuhr-claude-101.pdf",
+	},
+	{
+		title: "AI Fluency: Framework & Foundations",
+		issuer: "Anthropic Academy",
+		kind: "course",
+		issued: "Dec 2026",
+		summary:
+			"Practical 4D collaboration framework (Delegation, Description, Discernment, Diligence) developed with UCC and Ringling College for responsible AI use.",
+		courseUrl:
+			"https://anthropic.skilljar.com/ai-fluency-framework-foundations",
+		pdfHref: "/certifications/ai-fluency-framework-and-foundations.pdf",
+		pdfFilename: "alexander-niebuhr-ai-fluency-framework-and-foundations.pdf",
 	},
 ] as const;

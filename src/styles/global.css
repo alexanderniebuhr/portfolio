@@ -884,6 +884,52 @@
 		color: var(--color-text-muted);
 		font-size: var(--text-sm);
 	}
+
+	.cert-featured {
+		border-radius: var(--radius-md);
+		--box-bg: var(--color-surface-subtle);
+		border-color: var(--color-border);
+		transition: border-color 150ms ease;
+	}
+
+	.cert-featured:has(a:hover) {
+		border-color: var(--color-border-strong);
+	}
+
+	.cert-badge {
+		inline-size: 7rem;
+		block-size: auto;
+		margin-inline: auto;
+	}
+
+	.cert-list > li:not(:last-child) {
+		padding-block-end: var(--space-m);
+		border-block-end: var(--border-thin) solid var(--color-border);
+	}
+
+	.cert-row {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: flex-start;
+		justify-content: space-between;
+		gap: var(--space-s) var(--space-l);
+	}
+
+	.cert-body {
+		flex: 1 1 20rem;
+		min-inline-size: 0;
+	}
+
+	.cert-actions {
+		flex-shrink: 0;
+		align-self: center;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.cert-featured {
+			transition: none;
+		}
+	}
 }
 
 @layer utilities {
@@ -964,11 +1010,14 @@
 
 	.cv-list > li,
 	.editorial-card,
-	.capability-item {
+	.capability-item,
+	.cert-featured,
+	.cert-list > li {
 		break-inside: avoid;
 	}
 
-	.cv-list > li:not(:last-child) {
+	.cv-list > li:not(:last-child),
+	.cert-list > li:not(:last-child) {
 		padding-block-end: 0.75rem;
 	}
 

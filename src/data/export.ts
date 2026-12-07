@@ -1,5 +1,6 @@
 import {
 	CAPABILITIES,
+	CERTIFICATIONS,
 	EXPERIENCE,
 	FOCUS_AREAS,
 	LINKS,
@@ -34,6 +35,16 @@ export function buildMarkdownCv(): string {
 		(group) => `- **${group.title}**: ${group.items}`,
 	).join("\n");
 
+	const certifications = CERTIFICATIONS.map((cert) => {
+		const period = cert.expires
+			? `${cert.issued} – ${cert.expires}`
+			: cert.issued;
+		const verify = cert.credentialUrl
+			? ` · [Verify on Credly](${cert.credentialUrl})`
+			: "";
+		return `- **[${cert.title}](${cert.courseUrl})** (${cert.issuer}, ${period}) — [Certificate PDF](${SITE.url}${cert.pdfHref})${verify}`;
+	}).join("\n");
+
 	return `# ${SITE.name}
 
 **${SITE.role}** · ${SITE.location}
@@ -59,6 +70,10 @@ ${projects}
 
 ${capabilities}
 
+## Certifications
+
+${certifications}
+
 ## Links
 
 ${links}
@@ -83,7 +98,7 @@ export function buildLlmsTxt(): string {
 ## Pages
 
 - [Overview](${SITE.url}/): Biography, focus areas, featured roles, and contact information.
-- [Work & CV](${SITE.url}/work): Complete engineering experience, open-source projects, capabilities, and languages.
+- [Work & CV](${SITE.url}/work): Complete engineering experience, open-source projects, capabilities, languages, and certifications.
 - [Curriculum Vitae (Markdown)](${SITE.url}/cv.md): Structured Markdown CV suitable for LLMs and documentation.
 - [Curriculum Vitae (PDF)](${SITE.url}/cv.pdf): Formatted A4 PDF résumé.
 - [Impressum](${SITE.url}/impressum): Legal notice (German DDG / MStV).
@@ -105,6 +120,13 @@ export function buildPlainTextCv(): string {
 		(group) => `${group.title}: ${group.items}`,
 	).join("\n");
 
+	const certifications = CERTIFICATIONS.map((cert) => {
+		const period = cert.expires
+			? `${cert.issued} - ${cert.expires}`
+			: cert.issued;
+		return `${cert.title} | ${cert.issuer} (${period})`;
+	}).join("\n");
+
 	return `${SITE.name.toUpperCase()}
 ${SITE.role} | ${SITE.location}
 ${SITE.url} | ${SITE.email} | ${LINKS.github} | ${LINKS.linkedin}
@@ -118,5 +140,8 @@ ${experience}
 
 CAPABILITIES & LANGUAGES
 ${capabilities}
+
+CERTIFICATIONS
+${certifications}
 `;
 }

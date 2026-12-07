@@ -1,6 +1,7 @@
 ---
 export const prerender = true;
 
+import CertificationList from "../components/CertificationList.astro";
 import ExperienceList from "../components/ExperienceList.astro";
 import ExportActions from "../components/ExportActions.astro";
 import Box from "../components/layout/Box.astro";
@@ -13,6 +14,7 @@ import Stack from "../components/layout/Stack.astro";
 import Switcher from "../components/layout/Switcher.astro";
 import {
 	CAPABILITIES,
+	CERTIFICATIONS,
 	EXPERIENCE,
 	PROJECTS,
 	SITE,
@@ -25,7 +27,7 @@ const workSocialLinks = SOCIAL_LINKS.slice(0, 2);
 
 <BaseLayout
 	title={`Work & CV | ${SITE.name}`}
-	description={`Curriculum vitae, engineering experience, and open-source work of ${SITE.name} — ${SITE.role}.`}
+	description={`Curriculum vitae, engineering experience, open-source work, and certifications of ${SITE.name} — ${SITE.role}.`}
 >
 	<Center max="var(--measure-wide)">
 		<Stack space="var(--space-2xl)">
@@ -133,6 +135,22 @@ const workSocialLinks = SOCIAL_LINKS.slice(0, 2);
 							</div>
 						))}
 					</Switcher>
+				</Stack>
+			</section>
+
+			<section id="certifications" class="section-block">
+				<Stack space="var(--space-l)">
+					<Stack space="var(--space-xs)">
+						<p class="eyebrow">Certifications</p>
+						<h2>If you really need certifications, you can find them here.</h2>
+						<p class="muted">
+							Shipped systems usually speak louder than PDFs — still, here are
+							the official credentials and completed courses, each linked to its
+							syllabus with the certificate ready to download.
+						</p>
+					</Stack>
+
+					<CertificationList entries={CERTIFICATIONS} />
 				</Stack>
 			</section>
 		</Stack>

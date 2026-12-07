@@ -1,0 +1,112 @@
+---
+import type { CertificationItem } from "../data/profile.ts";
+import { Image } from "astro:assets";
+import architectBadge from "../assets/claude-certified-architect-professional.png";
+import Box from "./layout/Box.astro";
+import Cluster from "./layout/Cluster.astro";
+import Icon from "./layout/Icon.astro";
+import Sidebar from "./layout/Sidebar.astro";
+import Stack from "./layout/Stack.astro";
+
+interface Props {
+	entries: readonly CertificationItem[];
+}
+
+const { entries } = Astro.props;
+
+const featured = entries.filter((entry) => entry.featured);
+const courses = entries.filter((entry) => !entry.featured);
+---
+
+<Stack space="var(--space-l)">
+	{featured.map((cert) => (
+		<Box class="cert-featured">
+			<Sidebar
+				sideWidth="7.5rem"
+				contentMin="65%"
+				space="var(--space-m)"
+				align="center"
+			>
+				<Image
+					src={architectBadge}
+					alt=""
+					width={120}
+					height={120}
+					densities={[1, 2]}
+					loading="lazy"
+					class="cert-badge"
+				/>
+				<Stack space="var(--space-s)">
+					<Stack space="var(--space-2xs)">
+						<p class="meta-mono measure-none">
+							{cert.issuer} · Professional Certification · {cert.issued}
+							{cert.expires ? ` – ${cert.expires}` : ""}
+						</p>
+						<h3>
+							<a href={cert.courseUrl} class="action-link with-icon">
+								{cert.title}
+								<Icon name="arrow-up-right" />
+							</a>
+						</h3>
+						<p class="muted">{cert.summary}</p>
+					</Stack>
+					<Cluster space="var(--space-s)" class="no-print">
+						<a
+							href={cert.pdfHref}
+							download={cert.pdfFilename}
+							class="action-secondary with-icon"
+						>
+							<Icon name="download" />
+							<span>
+								Download PDF
+								<span class="visually-hidden"> for {cert.title}</span>
+							</span>
+						</a>
+						{cert.credentialUrl && (
+							<a href={cert.credentialUrl} class="action-link with-icon">
+								Verify on Credly
+								<Icon name="arrow-up-right" />
+							</a>
+						)}
+					</Cluster>
+				</Stack>
+			</Sidebar>
+		</Box>
+	))}
+
+	{courses.length > 0 && (
+		<Stack as="ul" listSemantics space="var(--space-m)" class="cert-list">
+			{courses.map((cert) => (
+				<li>
+					<div class="cert-row">
+						<Stack space="var(--space-2xs)" class="cert-body">
+							<p class="meta-mono measure-none">
+								{cert.issuer} · {cert.issued}
+							</p>
+							<h3>
+								<a href={cert.courseUrl} class="action-link with-icon">
+									{cert.title}
+									<Icon name="arrow-up-right" />
+								</a>
+							</h3>
+							<p class="muted">{cert.summary}</p>
+						</Stack>
+						<div class="cert-actions no-print">
+							<a
+								href={cert.pdfHref}
+								download={cert.pdfFilename}
+								class="action-secondary with-icon"
+							>
+								<Icon name="download" />
+								<span>
+									Download PDF
+									<span class="visually-hidden"> for {cert.title}</span>
+								</span>
+							</a>
+						</div>
+					</div>
+				</li>
+			))}
+		</Stack>
+	)}
+</Stack>

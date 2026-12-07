@@ -1,5 +1,7 @@
 import {
 	CAPABILITIES,
+	CERTIFICATIONS,
+	type CertificationItem,
 	EXPERIENCE,
 	type ExperienceEntry,
 	LINKS,
@@ -370,6 +372,23 @@ class CvPdfBuilder {
 		return 12.5 + summaryLines.length * 12.5 + 4;
 	}
 
+	private measureCertificationItem(cert: CertificationItem): {
+		height: number;
+		wrapMeta: boolean;
+		metaText: string;
+		metaWidth: number;
+	} {
+		const titleWidth = measureText(cert.title, "F2", 9.5);
+		const period = cert.expires
+			? `${cert.issued} – ${cert.expires}`
+			: cert.issued;
+		const metaText = `${cert.issuer}  ·  ${period}`;
+		const metaWidth = measureText(metaText, "F1", 8.5);
+		const wrapMeta = titleWidth + 10 + metaWidth > CONTENT_WIDTH;
+		const height = (wrapMeta ? 23.5 : 13.5) + 2;
+		return { height, wrapMeta, metaText, metaWidth };
+	}
+
 	drawExperience(): void {
 		const firstEntry = EXPERIENCE[0];
 		const firstHeight = firstEntry
@@ -494,6 +513,39 @@ class CvPdfBuilder {
 			}
 
 			this.moveDown(4);
+		}
+	}
+
+	drawCertifications(): void {
+		const firstCert = CERTIFICATIONS[0];
+		const firstHeight = firstCert
+			? this.measureCertificationItem(firstCert).height
+			: 0;
+		this.drawSectionHeading("Certifications", firstHeight);
+
+		for (const cert of CERTIFICATIONS) {
+			const { height, wrapMeta, metaText, metaWidth } =
+				this.measureCertificationItem(cert);
+			this.ensureSpace(height);
+
+			this.drawLinkText(
+				cert.title,
+				cert.courseUrl,
+				MARGIN_X,
+				this.y,
+				"F2",
+				9.5,
+				COLOR_ACCENT,
+			);
+
+			if (wrapMeta) {
+				this.moveDown(11);
+				this.drawText(metaText, MARGIN_X, this.y, "F1", 8.5, COLOR_MUTED);
+			} else {
+				const metaX = MARGIN_X + CONTENT_WIDTH - metaWidth;
+				this.drawText(metaText, metaX, this.y, "F1", 8.5, COLOR_MUTED);
+			}
+			this.moveDown(14.5);
 		}
 	}
 
@@ -624,6 +676,7 @@ export function generateCvPdf(): Uint8Array {
 	pdf.drawExperience();
 	pdf.drawProjects();
 	pdf.drawCapabilities();
+	pdf.drawCertifications();
 
 	return pdf.toBytes();
 }
