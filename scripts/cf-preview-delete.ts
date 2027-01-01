@@ -2,12 +2,24 @@ import { spawnSync } from "node:child_process";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-export const CF_ERR_PREVIEW_NOT_FOUND = "[10025]";
+export const CF_ERR_PREVIEW_NOT_FOUND = 10025;
+
+type CfErrorOutput = { error?: { errors?: { code: number }[] } };
 
 export type PreviewDeleteOutcome =
 	| { status: "deleted" }
 	| { status: "not_found" }
 	| { status: "error"; exitCode: number };
+
+function hasCfErrorCode(stderr: string, code: number): boolean {
+	const lastLine = stderr.trimEnd().split("\n").at(-1) ?? "";
+	try {
+		const { error }: CfErrorOutput = JSON.parse(lastLine);
+		return error?.errors?.some((entry) => entry.code === code) ?? false;
+	} catch {
+		return false;
+	}
+}
 
 export function classifyPreviewDelete(
 	exitCode: number | null,
@@ -16,7 +28,7 @@ export function classifyPreviewDelete(
 	if (exitCode === 0) {
 		return { status: "deleted" };
 	}
-	if (stderr.includes(CF_ERR_PREVIEW_NOT_FOUND)) {
+	if (hasCfErrorCode(stderr, CF_ERR_PREVIEW_NOT_FOUND)) {
 		return { status: "not_found" };
 	}
 	return { status: "error", exitCode: exitCode ?? 1 };
