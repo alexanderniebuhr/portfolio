@@ -4,7 +4,7 @@ export default defineConfig({
 	accountId: "1dc7f5dfd6f1830ea5b903d051c6d624",
 	worker: {
 		name: "alexanderniebuhr-portfolio",
-		compatibilityDate: "2026-12-03",
+		compatibilityDate: "2026-12-17",
 		compatibilityFlags: ["global_fetch_strictly_public"],
 		entrypoint: "./src/worker.ts",
 		domains: [
