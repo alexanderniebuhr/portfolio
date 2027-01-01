@@ -43,7 +43,7 @@ jobs:
         run: mise lock --check
 
       - name: Verify action pins
-        run: node scripts/actions-lock.ts --remote
+        run: gh-actions-lock --verify
         env:
           GH_TOKEN: ${{ github.token }}
 

@@ -34,8 +34,8 @@ steps {
     )
   }
   ["action_pins"] {
-    glob = List(".github/workflows/*.yml", ".github/actions-lock.json")
-    check = "node scripts/actions-lock.ts"
+    glob = List(".github/workflows/*.yml", ".github/workflows/actions.lock")
+    check = "gh-actions-lock --verify-local"
   }
   ["comments"] {
     glob = List(

@@ -2,6 +2,7 @@
 aube = "2.14.0"
 kingfisher = "2.25.0"
 hk = "2.19.0"
+gh-actions-lock = "0.5.1"
 
 [env]
 _.path = ["node_modules/.bin"]
