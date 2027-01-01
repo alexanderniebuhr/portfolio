@@ -3,54 +3,54 @@
 lockfile_version = 4
 
 [[tools.aube]]
-version = "2.11.3"
+version = "2.14.0"
 backend = "packslip:github.com/aubepkg/aube"
-specifiers = ["2.11.3"]
+specifiers = ["2.14.0"]
 
 [tools.aube."platforms.linux-x64"]
-checksum = "sha256:b80a5bffd0a53805705832b274745b07c5d073a981f29d0c0f3118166afc559e"
-url = "https://github.com/aubepkg/aube/releases/download/v2.11.3/aube-v2.11.3-x86_64-unknown-linux-gnu.tar.gz"
+checksum = "sha256:a787d6052d1c3aed92a53de2052c37dbd9c69bb5e6f0bb30c797be27377ec0b3"
+url = "https://github.com/aubepkg/aube/releases/download/v2.14.0/aube-v2.14.0-x86_64-unknown-linux-gnu.tar.gz"
 signer = "sigstore-oidc:https://github.com/aubepkg/aube/.github/workflows/release.yml"
 repository_ids = { repository = "1214542327" }
 
 [tools.aube."platforms.macos-arm64"]
-checksum = "sha256:bfac496c07ade00cf22aa08276ceaf38d7e02ab6038807fe8516ec7149e4c691"
-url = "https://github.com/aubepkg/aube/releases/download/v2.11.3/aube-v2.11.3-aarch64-apple-darwin.tar.gz"
+checksum = "sha256:de5c24d235369f2f1df8a292e1091c8f52730544a0e7475101140aa72ef5227e"
+url = "https://github.com/aubepkg/aube/releases/download/v2.14.0/aube-v2.14.0-aarch64-apple-darwin.tar.gz"
 signer = "sigstore-oidc:https://github.com/aubepkg/aube/.github/workflows/release.yml"
 repository_ids = { repository = "1214542327" }
 
 [[tools.hk]]
-version = "2.15.0"
+version = "2.19.0"
 backend = "packslip:github.com/jdx/hk"
-specifiers = ["2.15.0"]
+specifiers = ["2.19.0"]
 
 [tools.hk."platforms.linux-x64"]
-checksum = "sha256:9fb1a9b2466442cce5b3c57db3550a4a248c0566f2ba7ca4a31aa39fb23e1f08"
-url = "https://github.com/jdx/hk/releases/download/v2.15.0/hk-x86_64-unknown-linux-gnu.tar.gz"
+checksum = "sha256:3ce40379a3889c7b8459dc68d6f266619c92367c277564543511fe1ae0dc7e07"
+url = "https://github.com/jdx/hk/releases/download/v2.19.0/hk-x86_64-unknown-linux-gnu.tar.gz"
 signer = "sigstore-oidc:https://github.com/jdx/hk/.github/workflows/release.yml"
 repository_ids = { repository = "922514152" }
 
 [tools.hk."platforms.macos-arm64"]
-checksum = "sha256:129615f1d6eaa9d181e0cd34f792b4993aa381523f7187096cc51d757d883e5e"
-url = "https://github.com/jdx/hk/releases/download/v2.15.0/hk-aarch64-apple-darwin.tar.gz"
+checksum = "sha256:f3c3926c9ad6d2973a4fb84eab7aca28c6bf678731a6a578d069764bf3224682"
+url = "https://github.com/jdx/hk/releases/download/v2.19.0/hk-aarch64-apple-darwin.tar.gz"
 signer = "sigstore-oidc:https://github.com/jdx/hk/.github/workflows/release.yml"
 repository_ids = { repository = "922514152" }
 
 [[tools.kingfisher]]
-version = "2.20.0"
+version = "2.25.0"
 backend = "github:mongodb/kingfisher"
-specifiers = ["2.20.0"]
+specifiers = ["2.25.0"]
 
 [tools.kingfisher."platforms.linux-x64"]
-checksum = "sha256:825a5e89cdf6c0d52e85bf029061f76ad6ba7cc6e55406c6eb9f68572ee6b774"
-url = "https://github.com/mongodb/kingfisher/releases/download/v2.20.0/kingfisher-linux-x64.tgz"
-url_api = "https://api.github.com/repos/mongodb/kingfisher/releases/assets/777443918"
+checksum = "sha256:b228b9c0a16a0e41ea8fb55fc9fe07fe45424508fa350a2833226a971988c9aa"
+url = "https://github.com/mongodb/kingfisher/releases/download/v2.25.0/kingfisher-linux-x64.tgz"
+url_api = "https://api.github.com/repos/mongodb/kingfisher/releases/assets/920955709"
 provenance = "github-attestations"
 
 [tools.kingfisher."platforms.macos-arm64"]
-checksum = "sha256:eade605f6c4ae091aeb06e186b9d3d802b4c4a222956f661991f2b16d6655ab3"
-url = "https://github.com/mongodb/kingfisher/releases/download/v2.20.0/kingfisher-darwin-arm64.tgz"
-url_api = "https://api.github.com/repos/mongodb/kingfisher/releases/assets/777444280"
+checksum = "sha256:b6e5ce61daa081c79b5c323a368170c4dc66cb3988a15916b3d29b96a1228150"
+url = "https://github.com/mongodb/kingfisher/releases/download/v2.25.0/kingfisher-darwin-arm64.tgz"
+url_api = "https://api.github.com/repos/mongodb/kingfisher/releases/assets/920956626"
 provenance = "github-attestations"
 
 [[tools.node]]

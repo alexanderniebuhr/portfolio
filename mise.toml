@@ -1,7 +1,7 @@
 [tools]
-aube = "2.11.3"
-kingfisher = "2.20.0"
-hk = "2.15.0"
+aube = "2.14.0"
+kingfisher = "2.25.0"
+hk = "2.19.0"
 
 [env]
 _.path = ["node_modules/.bin"]
