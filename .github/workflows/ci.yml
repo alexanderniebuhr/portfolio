@@ -34,9 +34,9 @@ jobs:
           persist-credentials: false
 
       - name: Install tools from mise.toml
-        uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92
+        uses: jdx/mise-action@186c1e6956aee58542de6e7351b962c1cfdb5f59
         with:
-          version: 2026.12.4
+          version: 2026.12.23
           experimental: true
 
       - name: Verify mise.lock
@@ -176,9 +176,9 @@ jobs:
 
       - name: Install tools from mise.toml
         if: env.HAS_CLOUDFLARE_API_TOKEN == 'true'
-        uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92
+        uses: jdx/mise-action@186c1e6956aee58542de6e7351b962c1cfdb5f59
         with:
-          version: 2026.12.4
+          version: 2026.12.23
           experimental: true
 
       - name: Install dependencies
