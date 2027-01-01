@@ -29,10 +29,3 @@ export const GET: APIRoute = ({ url }) => {
 		headers: buildHeaders(url, pdfBytes.byteLength),
 	});
 };
-
-export const HEAD: APIRoute = ({ url }) => {
-	const pdfBytes = getPdfBytes();
-	return new Response(null, {
-		headers: buildHeaders(url, pdfBytes.byteLength),
-	});
-};
