@@ -65,7 +65,6 @@ export default defineConfig({
 	session: false,
 	...(isProductionBuild ? { logger: logHandlers.json() } : {}),
 	experimental: {
-		contentIntellisense: true,
 		svgOptimizer: svgoOptimizer(),
 		incrementalBuild: true,
 	},
